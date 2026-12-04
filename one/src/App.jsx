@@ -139,6 +139,22 @@ const handleEditThought = async (thoughtId) => {
   }
 }
 
+const handleDeleteThought = async (thoughtId) => {
+  try {
+    const thoughtRef = doc(
+      db,
+      'users',
+      user.uid,
+      'thoughts',
+      thoughtId
+    )
+
+    await deleteDoc(thoughtRef)
+  } catch (err) {
+    setError(err.message)
+  }
+}
+
 
   if (user) {
     return (
