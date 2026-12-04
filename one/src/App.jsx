@@ -43,6 +43,27 @@ function App() {
     return () => unsubscribe()
   }, [])
 
+  useEffect(() => {
+  if (!user) {
+    setThoughts([])
+    return
+  }
+
+  const thoughtsRef = collection(db, 'users', user.uid, 'thoughts')
+  const q = query(thoughtsRef, orderBy('createdAt', 'desc'))
+
+  const unsubscribe = onSnapshot(q, (snapshot) => {
+    const thoughtsData = snapshot.docs.map((document) => ({
+      id: document.id,
+      ...document.data(),
+    }))
+
+    setThoughts(thoughtsData)
+  })
+
+  return () => unsubscribe()
+}, [user])
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
