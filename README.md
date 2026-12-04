@@ -175,5 +175,5 @@ One Thought was built as a practical React and Firebase project to explore authe
 ---
 
 <p align="center">
-  Made with care by <a href="https://github.com/ElmanTouhid">Elman Touhid</a>
+  Made by <a href="https://github.com/ElmanTouhid">Elman Touhid</a>
 </p>
