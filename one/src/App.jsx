@@ -116,6 +116,30 @@ function App() {
   }
 }
 
+const handleEditThought = async (thoughtId) => {
+  if (!editText.trim()) return
+
+  try {
+    const thoughtRef = doc(
+      db,
+      'users',
+      user.uid,
+      'thoughts',
+      thoughtId
+    )
+
+    await updateDoc(thoughtRef, {
+      text: editText.trim(),
+    })
+
+    setEditingId(null)
+    setEditText('')
+  } catch (err) {
+    setError(err.message)
+  }
+}
+
+
   if (user) {
     return (
       <main className="min-h-screen bg-[#111318] text-[#F5F3F5] flex items-center justify-center px-6">
