@@ -96,6 +96,26 @@ function App() {
     await signOut(auth)
   }
 
+  const handleAddThought = async (e) => {
+  e.preventDefault()
+
+  if (!newThought.trim()) return
+
+  try {
+    await addDoc(
+      collection(db, 'users', user.uid, 'thoughts'),
+      {
+        text: newThought.trim(),
+        createdAt: serverTimestamp(),
+      }
+    )
+
+    setNewThought('')
+  } catch (err) {
+    setError(err.message)
+  }
+}
+
   if (user) {
     return (
       <main className="min-h-screen bg-[#111318] text-[#F5F3F5] flex items-center justify-center px-6">
