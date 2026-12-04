@@ -1,14 +1,92 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updateProfile,
+} from 'firebase/auth'
+
+import { auth } from './firebase'
+import './App.css'
 
 function App() {
   const [isLogin, setIsLogin] = useState(true)
+  const [user, setUser] = useState(null)
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser)
+    })
+
+    return () => unsubscribe()
+  }, [])
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+
+    try {
+      if (isLogin) {
+        await signInWithEmailAndPassword(auth, email, password)
+      } else {
+        const result = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        )
+
+        if (name.trim()) {
+          await updateProfile(result.user, {
+            displayName: name.trim(),
+          })
+        }
+      }
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    await signOut(auth)
+  }
+
+  if (user) {
+    return (
+      <main className="min-h-screen bg-[#111318] text-[#F5F3F5] flex items-center justify-center px-6">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold mb-3">
+            Welcome{user.displayName ? `, ${user.displayName}` : ''}!
+          </h1>
+
+          <p className="text-gray-400 mb-6">
+            You're successfully logged in to One Thought.
+          </p>
+
+          <button
+            onClick={handleLogout}
+            className="bg-[#F28C45] text-[#111318] font-semibold px-6 py-3 rounded-xl hover:bg-[#E77B32] transition"
+          >
+            Log out
+          </button>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="min-h-screen bg-[#111318] text-[#F5F3F5] flex items-center justify-center px-6 py-12">
       <div className="w-full max-w-md">
 
-        {/* Logo and branding */}
         <div className="text-center mb-10">
           <div className="w-14 h-14 bg-[#F28C45] rounded-2xl flex items-center justify-center mx-auto mb-5">
             <span className="text-2xl font-bold text-[#111318]">O</span>
@@ -23,7 +101,6 @@ function App() {
           </p>
         </div>
 
-        {/* Authentication card */}
         <div className="bg-[#1A1D24] border border-white/10 rounded-2xl p-8 shadow-xl">
 
           <div className="mb-7">
@@ -38,7 +115,8 @@ function App() {
             </p>
           </div>
 
-          <form className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5">
+
             {!isLogin && (
               <div>
                 <label className="block text-sm mb-2">
@@ -47,8 +125,10 @@ function App() {
 
                 <input
                   type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your name"
-                  className="w-full bg-[#111318] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-[#F28C45] transition"
+                  className="w-full bg-[#111318] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-[#F28C45]"
                 />
               </div>
             )}
@@ -60,8 +140,11 @@ function App() {
 
               <input
                 type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full bg-[#111318] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-[#F28C45] transition"
+                required
+                className="w-full bg-[#111318] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-[#F28C45]"
               />
             </div>
 
@@ -72,16 +155,31 @@ function App() {
 
               <input
                 type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full bg-[#111318] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-[#F28C45] transition"
+                required
+                minLength={6}
+                className="w-full bg-[#111318] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-[#F28C45]"
               />
             </div>
 
+            {error && (
+              <p className="text-red-400 text-sm break-words">
+                {error}
+              </p>
+            )}
+
             <button
-              type="button"
-              className="w-full bg-[#F28C45] hover:bg-[#E77B32] text-[#111318] font-semibold rounded-xl py-3 transition"
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#F28C45] hover:bg-[#E77B32] disabled:opacity-60 text-[#111318] font-semibold rounded-xl py-3 transition"
             >
-              {isLogin ? 'Log in' : 'Create account'}
+              {loading
+                ? 'Please wait...'
+                : isLogin
+                  ? 'Log in'
+                  : 'Create account'}
             </button>
           </form>
 
@@ -92,7 +190,10 @@ function App() {
 
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={() => {
+                setIsLogin(!isLogin)
+                setError('')
+              }}
               className="text-[#F28C45] font-semibold ml-2 hover:underline"
             >
               {isLogin ? 'Sign up' : 'Log in'}
