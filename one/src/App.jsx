@@ -8,7 +8,7 @@ import {
   updateProfile,
 } from 'firebase/auth'
 
-import { auth } from './firebase'
+import { auth, db } from './firebase'
 import './App.css'
 
 function App() {
