@@ -47,6 +47,10 @@ function App() {
     // Update the user when Firebase authentication changes.
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser)
+      if (!currentUser) {
+        // Clear old thoughts before showing the login page.
+        setThoughts([])
+      }
     })
 
     // Stop listening when this component is removed.
@@ -56,7 +60,6 @@ function App() {
   // Fetch thoughts from Firestore
   useEffect(() => {
     if (!user) {
-      setThoughts([])
       return
     }
 
