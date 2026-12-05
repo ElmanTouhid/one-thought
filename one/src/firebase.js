@@ -4,12 +4,12 @@ import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD66qRBGwgP0f6VBjTWLPseXnvrwC0BC7s",
-  authDomain: "one-thought-607d1.firebaseapp.com",
-  projectId: "one-thought-607d1",
-  storageBucket: "one-thought-607d1.firebasestorage.app",
-  messagingSenderId: "925053553957",
-  appId: "1:925053553957:web:0fa9fee0d42cf1deb2decc"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
 const app = initializeApp(firebaseConfig)
