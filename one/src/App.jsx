@@ -24,6 +24,7 @@ import {
 
 import './App.css'
 
+// This component shows login or the user's thought journal.
 function App() {
   const [isLogin, setIsLogin] = useState(true)
   const [user, setUser] = useState(null)
@@ -43,10 +44,12 @@ function App() {
 
   // Check authentication status
   useEffect(() => {
+    // Update the user when Firebase authentication changes.
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser)
     })
 
+    // Stop listening when this component is removed.
     return () => unsubscribe()
   }, [])
 
@@ -63,6 +66,7 @@ function App() {
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
+        // Convert Firestore documents into simple thought objects.
         const thoughtsData = snapshot.docs.map((document) => ({
           id: document.id,
           ...document.data(),
@@ -71,14 +75,16 @@ function App() {
         setThoughts(thoughtsData)
       },
       (err) => {
+        // Show any error from the thought listener.
         setError(err.message)
       }
     )
 
+    // Stop listening for thought updates when the user changes or leaves.
     return () => unsubscribe()
   }, [user])
 
-  // Register and login
+  // Handle login or create a new account.
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
@@ -107,7 +113,7 @@ function App() {
     }
   }
 
-  // Logout
+  // Log out the current user.
   const handleLogout = async () => {
     try {
       await signOut(auth)
@@ -117,7 +123,7 @@ function App() {
     }
   }
 
-  // Add a new thought
+  // Save a new thought to Firestore.
   const handleAddThought = async (e) => {
     e.preventDefault()
 
@@ -140,7 +146,7 @@ function App() {
     }
   }
 
-  // Edit a thought
+  // Save changes to an existing thought.
   const handleEditThought = async (thoughtId) => {
     if (!editText.trim()) return
 
@@ -166,7 +172,7 @@ function App() {
     }
   }
 
-  // Delete a thought
+  // Delete a thought and clear editing state if needed.
   const handleDeleteThought = async (thoughtId) => {
     setError('')
 
@@ -252,7 +258,10 @@ function App() {
 
               <textarea
                 value={newThought}
-                onChange={(e) => setNewThought(e.target.value)}
+                onChange={(e) => {
+                  // Store text from the new-thought field.
+                  setNewThought(e.target.value)
+                }}
                 placeholder="Let your thoughts flow..."
                 rows={5}
                 className="w-full bg-[#111318] border border-white/10 rounded-xl p-4 outline-none resize-none focus:border-[#F28C45] transition"
@@ -308,6 +317,7 @@ function App() {
               <div className="space-y-4">
 
                 {thoughts.map((thought) => (
+                  // Each function here renders and handles one saved thought.
 
                   <article
                     key={thought.id}
@@ -320,7 +330,10 @@ function App() {
 
                         <textarea
                           value={editText}
-                          onChange={(e) => setEditText(e.target.value)}
+                          onChange={(e) => {
+                            // Store text as it is edited.
+                            setEditText(e.target.value)
+                          }}
                           rows={4}
                           className="w-full bg-[#111318] border border-white/10 rounded-xl p-4 outline-none resize-none focus:border-[#F28C45]"
                         />
@@ -330,6 +343,7 @@ function App() {
                           <button
                             type="button"
                             onClick={() => {
+                              // Cancel editing and clear edit text.
                               setEditingId(null)
                               setEditText('')
                             }}
@@ -340,7 +354,10 @@ function App() {
 
                           <button
                             type="button"
-                            onClick={() => handleEditThought(thought.id)}
+                            onClick={() => {
+                              // Save the current edit for this thought.
+                              handleEditThought(thought.id)
+                            }}
                             disabled={!editText.trim()}
                             className="bg-[#F28C45] text-[#111318] font-semibold px-4 py-2 rounded-lg text-sm disabled:opacity-40"
                           >
@@ -372,6 +389,7 @@ function App() {
                             <button
                               type="button"
                               onClick={() => {
+                                // Start editing this thought.
                                 setEditingId(thought.id)
                                 setEditText(thought.text)
                                 setError('')
@@ -383,7 +401,10 @@ function App() {
 
                             <button
                               type="button"
-                              onClick={() => handleDeleteThought(thought.id)}
+                              onClick={() => {
+                                // Delete this thought.
+                                handleDeleteThought(thought.id)
+                              }}
                               className="text-sm text-red-400 hover:underline"
                             >
                               Delete
@@ -468,7 +489,10 @@ function App() {
                 <input
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    // Store the account owner's name.
+                    setName(e.target.value)
+                  }}
                   placeholder="Enter your name"
                   className="w-full bg-[#111318] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-[#F28C45]"
                 />
@@ -485,7 +509,10 @@ function App() {
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  // Store the email address entered by the user.
+                  setEmail(e.target.value)
+                }}
                 placeholder="you@example.com"
                 required
                 className="w-full bg-[#111318] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-[#F28C45]"
@@ -502,7 +529,10 @@ function App() {
               <input
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  // Store the password entered by the user.
+                  setPassword(e.target.value)
+                }}
                 placeholder="Enter your password"
                 required
                 minLength={6}
@@ -540,6 +570,7 @@ function App() {
             <button
               type="button"
               onClick={() => {
+                // Switch between login and account creation.
                 setIsLogin(!isLogin)
                 setError('')
               }}
